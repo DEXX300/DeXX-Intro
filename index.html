@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeXX — Brutalist Swiss 3D Portfolio</title>
+  <meta name="description" content="One-page scroll-driven 3D portfolio of DeXX, full-stack developer and creative designer. Brutalist layout, WebGL record, audio synth, and camera room-sync color control.">
+  
+  <!-- Typography Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="index.css">
+  
+  <!-- Three.js Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- WebGL Layer Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- 12-Column Hairline Grid Motif -->
+  <div class="grid-overlay" aria-hidden="true">
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+    <div class="grid-col"></div>
+  </div>
+
+  <!-- Custom Blend Cursor -->
+  <div id="custom-cursor"></div>
+
+  <!-- Audio Context Mute Control (Top Right) -->
+  <div class="audio-control-panel">
+    <button id="mute-btn" class="hover-btn" aria-label="Toggle Sound">
+      <span class="mono-label">SOUND:</span> <span id="sound-status" class="mono-value">OFF</span>
+    </button>
+  </div>
+
+  <!-- Fixed Left Index Navigation (00-08) -->
+  <nav class="left-index-nav">
+    <div class="nav-header">DEXX</div>
+    <div class="nav-links">
+      <a href="#sec-00" class="nav-item active" data-sec="00"><span class="mono-num">00</span><span class="nav-hover-text">INTRO</span></a>
+      <a href="#sec-01" class="nav-item" data-sec="01"><span class="mono-num">01</span><span class="nav-hover-text">HERO</span></a>
+      <a href="#sec-02" class="nav-item" data-sec="02"><span class="mono-num">02</span><span class="nav-hover-text">BIO</span></a>
+      <a href="#sec-03" class="nav-item" data-sec="03"><span class="mono-num">03</span><span class="nav-hover-text">STATS</span></a>
+      <a href="#sec-04" class="nav-item" data-sec="04"><span class="mono-num">04</span><span class="nav-hover-text">WORK</span></a>
+      <a href="#sec-05" class="nav-item" data-sec="05"><span class="mono-num">05</span><span class="nav-hover-text">PROJECTS</span></a>
+      <a href="#sec-06" class="nav-item" data-sec="06"><span class="mono-num">06</span><span class="nav-hover-text">TIMELINE</span></a>
+      <a href="#sec-07" class="nav-item" data-sec="07"><span class="mono-num">07</span><span class="nav-hover-text">AWARDS</span></a>
+      <a href="#sec-08" class="nav-item" data-sec="08"><span class="mono-num">08</span><span class="nav-hover-text">CONTACT</span></a>
+    </div>
+    <div class="nav-footer">2026©</div>
+  </nav>
+
+  <!-- VEKTOR Guide Character Overlay -->
+  <div id="vektor-container" class="vektor-hidden">
+    <svg id="vektor-svg" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+      <!-- Vektor: Minimal line-art wireframe mascot (a futuristic vector face and hand) -->
+      <!-- Head wireframe -->
+      <path class="vektor-path" d="M30 30 L70 30 L80 50 L70 70 L30 70 L20 50 Z" />
+      <!-- Eyes -->
+      <path class="vektor-path" d="M35 45 L45 45" />
+      <path class="vektor-path" d="M55 45 L65 45" />
+      <path class="vektor-path" d="M40 43 L40 47" />
+      <path class="vektor-path" d="M60 43 L60 47" />
+      <!-- Mouth line -->
+      <path class="vektor-path" d="M40 60 L60 60 L50 63 Z" />
+      <!-- Neck and body wires -->
+      <path class="vektor-path" d="M45 70 L45 85 L20 105 L80 105 L55 85 L55 70" />
+      <!-- Antenna -->
+      <path class="vektor-path" d="M50 30 L50 15 L45 10 L55 10 L50 15" />
+      <!-- Left pointing element -->
+      <path class="vektor-path" d="M25 80 L10 80 L5 75 L10 70 L15 75" />
+    </svg>
+    <div id="vektor-bubble">
+      <div class="bubble-header font-mono">VEKTOR // LOG</div>
+      <div id="vektor-text" class="font-mono">INITIALIZING TRANSLATION STREAM...</div>
+    </div>
+  </div>
+
+  <!-- Floating Project Preview (Section 05) -->
+  <div id="floating-preview" aria-hidden="true">
+    <img id="preview-img" src="" alt="Project Preview">
+  </div>
+
+  <!-- Scroll Container -->
+  <main id="scroll-wrapper">
+
+    <!-- 00 — INTRO SEQUENCE -->
+    <section id="sec-00" class="section scroll-section full-screen-section">
+      <div class="intro-overlay">
+        <div class="intro-content">
+          <h1 class="intro-title display-shout text-split" id="intro-logo">DEXX.</h1>
+          <div class="intro-loader-container">
+            <div class="intro-loader-bar" id="intro-bar"></div>
+          </div>
+          <div class="intro-meta font-mono">SYSTEM READY — INTERACT TO START</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 — HERO SECTION -->
+    <section id="sec-01" class="section scroll-section">
+      <div class="section-container hero-layout">
+        <div class="grid-span-8 hero-text-block">
+          <div class="hero-label font-mono text-accent">[ 01 / HERO ENTRY ]</div>
+          <h2 class="hero-title display-shout text-split">DEXX</h2>
+          <h3 class="hero-subtitle display-shout text-split">CREATIVE DEV</h3>
+          <p class="hero-tagline display-shout text-split">BUILDING DYNAMIC WEBGL PORTALS & MONOCHROME SWISS UI SYSTEMS.</p>
+        </div>
+        <div class="grid-span-4 hero-visual-placeholder">
+          <!-- Spaced out content to reveal the WebGL record spinning behind it -->
+          <div class="spinning-hint font-mono">
+            <span>[ ROTATION ACTIVE ]</span>
+            <span>SCROLL DEPTH CONTROLS RPM</span>
+          </div>
+        </div>
+      </div>
+      <div class="section-divider-line"></div>
+    </section>
+
+    <!-- 02 — BIOGRAPHY SECTION -->
+    <section id="sec-02" class="section scroll-section">
+      <div class="section-container biography-layout">
+        <div class="grid-span-8 bio-text-block">
+          <div class="section-num font-mono">02 / BIOGRAPHY</div>
+          <h2 class="section-title display-shout text-split">LOGICAL AESTHETICS.</h2>
+          <p class="bio-desc font-mono">
+            A developer combining the brutalist guidelines of Swiss posters with real three-dimensional WebGL engines. Two years of creative experiments building interfaces that feel structural, geometric, and uncompromisingly high contrast. High performance meets dark ink-black panels.
+          </p>
+          <div class="bio-photo-wrapper">
+            <img src="assets/dexx_portrait.png" alt="DeXX Portrait" class="bio-photo filter-bw">
+          </div>
+        </div>
+        <div class="grid-span-4 bio-meta-block">
+          <div class="bio-metadata font-mono">
+            <div class="meta-row">
+              <span class="meta-label">ROLE:</span>
+              <span class="meta-val">CREATIVE DEV</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">EXPERIENCE:</span>
+              <span class="meta-val">2+ YEARS</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">LOC:</span>
+              <span class="meta-val">BASEEL // SWITZERLAND</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">STACK:</span>
+              <span class="meta-val">HTML / CSS / JS / TS</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">CORE 3D:</span>
+              <span class="meta-val">THREE.JS / GLSL SHADERS</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-label">SOUND ENGINE:</span>
+              <span class="meta-val">WEB AUDIO OSCILLATORS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="section-divider-line"></div>
+    </section>
+
+    <!-- 03 — ACHIEVEMENTS SECTION -->
+    <section id="sec-03" class="section scroll-section">
+      <div class="section-container achievements-layout">
+        <div class="grid-span-12">
+          <div class="section-num font-mono">03 / ACHIEVEMENTS</div>
+          <h2 class="section-title display-shout text-split">PERACTIVE METRICS.</h2>
+        </div>
+        <div class="grid-span-3 stat-card">
+          <div class="stat-num display-shout" data-target="2">0</div>
+          <div class="stat-label font-mono">YEARS IN THE ARCHIVE</div>
+        </div>
+        <div class="grid-span-3 stat-card">
+          <div class="stat-num display-shout" data-target="24">0</div>
+          <div class="stat-label font-mono">PROJECTS DEPLOYED</div>
+        </div>
+        <div class="grid-span-3 stat-card">
+          <div class="stat-num display-shout" data-target="6">0</div>
+          <div class="stat-label font-mono">DESIGN LABELS & COMMENDS</div>
+        </div>
+        <div class="grid-span-3 stat-card">
+          <div class="stat-num display-shout" data-target="100">0</div>
+          <div class="stat-label font-mono">CLIENT SATISFACTION %</div>
+        </div>
+      </div>
+      <div class="section-divider-line"></div>
+    </section>
+
+    <!-- 04 — CREATIVE WORK / GALLERY SECTION -->
+    <section id="sec-04" class="section scroll-section">
+      <div class="section-container gallery-layout">
+        <div class="grid-span-12">
+          <div class="section-num font-mono">04 / CREATIVE GALLERY</div>
+          <h2 class="section-title display-shout text-split">DISC RELEASES.</h2>
+          <p class="gallery-subtitle font-mono">SELECTED RELEASES REPRESENTED AS INTERACTIVE ALBUM COVERS. HOVER OR CLICK TO SPIN AND INJECT DEVIATIONS.</p>
+        </div>
+        
+        <!-- Record 1 -->
+        <div class="grid-span-6 record-container">
+          <div class="record-sleeve">
+            <img src="assets/project1.png" alt="Sleeve 01" class="sleeve-art filter-bw">
+            <div class="record-vinyl">
+              <div class="vinyl-groove"></div>
+              <div class="vinyl-label" style="background-image: url('assets/project1.png');"></div>
+            </div>
+          </div>
+          <div class="record-meta font-mono">
+            <div class="record-index">04.1 // EP</div>
+            <div class="record-title">THE NEOMINIMALIST PLATFORM</div>
+            <div class="record-tags">WEBGL // HYPER-GRID // 2025</div>
+          </div>
+        </div>
+
+        <!-- Record 2 -->
+        <div class="grid-span-6 record-container">
+          <div class="record-sleeve">
+            <img src="assets/project2.png" alt="Sleeve 02" class="sleeve-art filter-bw">
+            <div class="record-vinyl">
+              <div class="vinyl-groove"></div>
+              <div class="vinyl-label" style="background-image: url('assets/project2.png');"></div>
+            </div>
+          </div>
+          <div class="record-meta font-mono">
+            <div class="record-index">04.2 // LP</div>
+            <div class="record-title">SYNTHESIZED OSCILLATOR EXPERIMENT</div>
+            <div class="record-tags">WEB AUDIO // PROCEDURAL SOUNDS // 2025</div>
+          </div>
+        </div>
+
+        <!-- Record 3 -->
+        <div class="grid-span-6 record-container">
+          <div class="record-sleeve">
+            <img src="assets/project3.png" alt="Sleeve 03" class="sleeve-art filter-bw">
+            <div class="record-vinyl">
+              <div class="vinyl-groove"></div>
+              <div class="vinyl-label" style="background-image: url('assets/project3.png');"></div>
+            </div>
+          </div>
+          <div class="record-meta font-mono">
+            <div class="record-index">04.3 // SP</div>
+            <div class="record-title">THE 3D WEBGL GRAPHICS ARCHIVE</div>
+            <div class="record-tags">THREE.JS // INSTANCED MESHES // 2026</div>
+          </div>
+        </div>
+
+        <!-- Record 4 -->
+        <div class="grid-span-6 record-container">
+          <div class="record-sleeve">
+            <img src="assets/project4.png" alt="Sleeve 04" class="sleeve-art filter-bw">
+            <div class="record-vinyl">
+              <div class="vinyl-groove"></div>
+              <div class="vinyl-label" style="background-image: url('assets/project4.png');"></div>
+            </div>
+          </div>
+          <div class="record-meta font-mono">
+            <div class="record-index">04.4 // EP</div>
+            <div class="record-title">SWISS GRID LAYOUT ENGINE</div>
+            <div class="record-tags">CSS GRID // CHOREOGRAPHED LAYOUT // 2026</div>
+          </div>
+        </div>
+      </div>
+      <div class="section-divider-line"></div>
+    </section>
+
+    <!-- 05 — FAMOUS PROJECTS SECTION -->
+    <section id="sec-05" class="section scroll-section">
+      <div class="section-container projects-layout">
+        <div class="grid-span-12">
+          <div class="section-num font-mono">05 / MAJOR INDEX</div>
+          <h2 class="section-title display-shout text-split">FAMOUS PROJECTS.</h2>
+        </div>
+        <div class="grid-span-12 project-table-wrapper">
+          <table class="project-table font-mono">
+            <thead>
+              <tr class="table-header-row">
+                <th>INDEX</th>
+                <th>PROJECT TITLE</th>
+                <th>ROLE</th>
+                <th>YEAR</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="project-row" data-preview="assets/project1.png">
+                <td>01</td>
+                <td class="display-row-title">NEOMINIMALISM EXTENSION</td>
+                <td>LEAD DEVELOPER</td>
+                <td>2025</td>
+              </tr>
+              <tr class="project-row" data-preview="assets/project2.png">
+                <td>02</td>
+                <td class="display-row-title">AUDIO BLIP PLATFORM</td>
+                <td>CREATIVE ENGINEER</td>
+                <td>2025</td>
+              </tr>
+              <tr class="project-row" data-preview="assets/project3.png">
+                <td>03</td>
+                <td class="display-row-title">WEBGL CHRONICLES 3D</td>
+                <td>3D GEOMETRY LEAD</td>
+                <td>2026</td>
+              </tr>
+              <tr class="project-row" data-preview="assets/project4.png">
+                <td>04</td>
+                <td class="display-row-title">SWISS LAYOUT EXPERIMENT</td>
+                <td>FULL-STACK ARTIST</td>
+                <td>2026</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="section-divider-line"></div>
+    </section>
+
+    <!-- 06 — TIMELINE SECTION -->
+    <section id="sec-06" class="section scroll-section">
+      <div class="section-container timeline-layout">
+        <div class="grid-span-12">
+          <div class="section-num font-mono">06 / PATHWAY</div>
+          <h2 class="section-title display-shout text-split">CHRONOLOGY.</h2>
+        </div>
+        <div class="grid-span-4 timeline-left font-mono">
+          <p class="timeline-intro">
+            A visual flow of developer evolution. The central timeline progress bar fills dynamically in sync with the viewport scrolling position.
+          </p>
+        </div>
+        <div class="grid-span-8 timeline-right">
+          <div class="timeline-vertical-path">
+            <div id="timeline-progress" class="timeline-fill"></div>
+          </div>
+          <div class="timeline-events">
+            <div class="timeline-event">
+              <div class="event-marker"></div>
+              <div class="event-year font-mono">2024.01</div>
+              <h3 class="event-title display-shout">VECTOR ORIGINS</h3>
+              <p class="event-desc font-mono">Initiated web experiments under severe grids. Combined traditional Swiss graphics layouts with experimental core JS structures.</p>
+            </div>
+            <div class="timeline-event">
+              <div class="event-marker"></div>
+              <div class="event-year font-mono">2025.04</div>
+              <h3 class="event-title display-shout">3D IMMERSION</h3>
+              <p class="event-desc font-mono">Fully shifted toward Three.js WebGL and custom GLSL vertex shaders, moving layouts out of 2D screen constraints.</p>
+            </div>
+            <div class="timeline-event">
+              <div class="event-marker"></div>
+              <div class="event-year font-mono">2025.09</div>
+              <h3 class="event-title display-shout">AUDIO INTEGRATION</h3>
+              <p class="event-desc font-mono">Synthesized synthesized audio blips directly in-browser using Web Audio API nodes, creating multisensory experiences.</p>
+            </div>
+            <div class="timeline-event">
+              <div class="event-marker"></div>
+              <div class="event-year font-mono">2026.02</div>
+              <h3 class="event-title display-shout">PRESENT ENCOUNTER</h3>
+              <p class="event-desc font-mono">Designing elite client experiences that incorporate camera color syncing, custom rendering pipelines, and raw brutalist style.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="section-divider-line"></div>
+    </section>
+
+    <!-- 07 — AWARDS SECTION -->
+    <section id="sec-07" class="section scroll-section">
+      <div class="section-container awards-layout">
+        <div class="grid-span-12">
+          <div class="section-num font-mono">07 / RECOGNITIONS</div>
+          <h2 class="section-title display-shout text-split">AWARDS RECORD.</h2>
+        </div>
+        <div class="grid-span-12 awards-list">
+          <div class="award-item font-mono">
+            <div class="award-index">01</div>
+            <div class="award-title">BEST INTERACTION UI — CSS DESIGN AWARDS</div>
+            <div class="award-issuer">CSSDA BOARD</div>
+            <div class="award-year">2025</div>
+          </div>
+          <div class="award-item font-mono">
+            <div class="award-index">02</div>
+            <div class="award-title">FWA OF THE DAY — PORTFOLIOS</div>
+            <div class="award-issuer">THE FWA AGENCY</div>
+            <div class="award-year">2025</div>
+          </div>
+          <div class="award-item font-mono">
+            <div class="award-index">03</div>
+            <div class="award-title">AWARDS INNOVATION WINNER</div>
+            <div class="award-issuer">AWARDS ACADEMY</div>
+            <div class="award-year">2026</div>
+          </div>
+          <div class="award-item font-mono">
+            <div class="award-index">04</div>
+            <div class="award-title">CREATIVE CODING SHORTLIST</div>
+            <div class="award-issuer">WEB DEV FEDERATION</div>
+            <div class="award-year">2026</div>
+          </div>
+        </div>
+      </div>
+      <div class="section-divider-line"></div>
+    </section>
+
+    <!-- 08 — CONTACT / FOOTER SECTION -->
+    <section id="sec-08" class="section scroll-section">
+      <div class="section-container contact-layout">
+        <div class="grid-span-12">
+          <div class="section-num font-mono">08 / TERMINAL</div>
+          <h2 class="section-title display-shout text-split">LET'S TALK.</h2>
+        </div>
+        
+        <!-- Socials and Contacts -->
+        <div class="grid-span-6 contact-links-block font-mono">
+          <div class="links-grid">
+            <a href="mailto:hello@dexx.dev" class="contact-link hover-btn" data-label="hello@dexx.dev">EMAIL</a>
+            <a href="https://github.com" target="_blank" class="contact-link hover-btn" data-label="github.com/dexx">GITHUB</a>
+            <a href="https://linkedin.com" target="_blank" class="contact-link hover-btn" data-label="linkedin.com/in/dexx">LINKEDIN</a>
+            <a href="https://twitter.com" target="_blank" class="contact-link hover-btn" data-label="twitter.com/dexx">TWITTER</a>
+          </div>
+        </div>
+
+        <!-- 2D Line Art Hand & Camera Room-Color Sync Panel -->
+        <div class="grid-span-6 footer-interactive-block">
+          
+          <!-- Pointing Hand Container -->
+          <div class="hand-container-box">
+            <svg id="pointing-hand-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <!-- Pointing index finger hand drawn as line-art vectors -->
+              <g id="hand-rotator">
+                <!-- Outer outline of fist and wrist -->
+                <path class="hand-path" d="M30 65 L30 80 L70 80 L70 65 L60 65 L60 55 L50 55 L50 45 L40 45 L40 55 L30 55 Z" />
+                <!-- Extended Pointing Index Finger pointing straight right (90 deg defaults) -->
+                <path class="hand-path" d="M60 55 L90 55 L90 45 L60 45" />
+                <!-- Knuckle details -->
+                <path class="hand-path" d="M40 55 L50 55" />
+                <path class="hand-path" d="M50 65 L60 65" />
+              </g>
+              <!-- Center axis helper -->
+              <circle cx="50" cy="62" r="1.5" class="hand-dot" />
+            </svg>
+            <div id="hand-target-label" class="font-mono text-accent">[ POINTING IDLE ]</div>
+          </div>
+
+          <!-- Ambient Room-Color Sync Panel -->
+          <div class="room-sync-panel font-mono">
+            <div class="panel-header">CAMERA ACCENT SYNC</div>
+            <p class="panel-info">Sync accent details with the ambient tone of your physical room. Analysed locally, no storage.</p>
+            
+            <div class="panel-controls">
+              <button id="camera-sync-btn" class="hover-btn">ACTIVATE CAMERA SYNC</button>
+              <div id="sync-status" class="sync-status-indicator">OFFLINE</div>
+            </div>
+
+            <div class="vibe-presets-container">
+              <span>MANUAL VIBES:</span>
+              <div class="vibe-presets">
+                <button class="vibe-btn" data-color="#FF5A36" style="background-color: #FF5A36;" aria-label="Preset Orange"></button>
+                <button class="vibe-btn" data-color="#00E5FF" style="background-color: #00E5FF;" aria-label="Preset Cyan"></button>
+                <button class="vibe-btn" data-color="#ADFF2F" style="background-color: #ADFF2F;" aria-label="Preset Lime"></button>
+                <button class="vibe-btn" data-color="#FF007F" style="background-color: #FF007F;" aria-label="Preset Magenta"></button>
+                <button class="vibe-btn" data-color="#BD00FF" style="background-color: #BD00FF;" aria-label="Preset Purple"></button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Hidden elements for Camera Sync -->
+        <video id="camera-video" width="60" height="60" autoplay playsinline style="display:none;"></video>
+        <canvas id="camera-canvas" width="10" height="10" style="display:none;"></canvas>
+
+        <!-- Signature vinyl graphics motif at bottom footer -->
+        <div class="grid-span-12 footer-vinyl-divider">
+          <div class="divider-grooves"></div>
+          <div class="divider-text font-mono">DEXX BRUTALIST PORTFOLIO TERMINATED. SYSTEM SHUTDOWN [08]</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- App Core Logics and WebGL Modules -->
+  <script type="module" src="webgl.js"></script>
+  <script type="module" src="app.js"></script>
+
+</body>
+</html>
